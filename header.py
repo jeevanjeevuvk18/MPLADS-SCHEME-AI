@@ -7,6 +7,13 @@ A = Path(__file__).parent / "assets"
 def uri(data, mime):
     return f"data:{mime};base64,{base64.b64encode(data).decode()}"
 
+def image(name, mime, cls, alt):
+    """Look in assets/ and then the repository root; skip if missing."""
+    for f in (A / name, A.parent / name):
+        if f.is_file():
+            return f'<img class="{cls}" src="{uri(f.read_bytes(), mime)}" alt="{alt}">'
+    return ""
+
 def karnataka_map():
     """Yellow-over-red silhouette drawn from a real boundary file (lon/lat)."""
     f = A / "karnataka.geojson"
@@ -31,8 +38,8 @@ def karnataka_map():
     return uri(svg.encode(), "image/svg+xml")
 
 def render_header():
-    logo = uri((A / "karnataka_logo.png").read_bytes(), "image/png")
-    hero = uri((A / "vidhana_soudha.jpg").read_bytes(), "image/jpeg")
+    logo = image("karnataka_logo.png", "image/png", "l", "Karnataka emblem")
+    hero = image("vidhana_soudha.jpg", "image/jpeg", "mv", "Vidhana Soudha")
     m = karnataka_map()
     right = f'<img src="{m}" alt="Karnataka map">' if m else "<small>Map file missing</small>"
     css = ("<style>.mh{display:flex;align-items:center;justify-content:space-between;gap:12px;"
@@ -42,9 +49,9 @@ def render_header():
            ".mh .n{font:700 clamp(20px,3.6vw,42px) Georgia,serif;color:#D6B56D}"
            ".mh .l{background:#fff;border-radius:50%;padding:4px}"
            ".mv{width:100%;border-radius:14px;margin-top:12px}</style>")
-    html = (f'<div class="mh"><img class="l" src="{logo}" alt="Karnataka emblem">'
+    html = (f'<div class="mh">{logo}'
             '<div class="t"><div class="n">MPLADS INTELLIGENCE</div>'
             '<div>Karnataka AI-Powered Development &amp; Project Monitoring System</div>'
             '<small>Academic project. Not an official government website.</small></div>'
-            f'{right}</div><img class="mv" src="{hero}" alt="Vidhana Soudha">')
+            f'{right}</div>{hero}')
     st.markdown(css + html, unsafe_allow_html=True)
