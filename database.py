@@ -3,6 +3,8 @@ import pandas as pd
 import streamlit as st
 
 D = Path(__file__).parent / "data"
+if not (D / "mplads_recommended.csv").is_file():
+    D = D.parent  # CSVs uploaded to the repository root
 K = "WORK_RECOMMENDATION_DTL_ID"
 MONEY = ["recommended_amount", "sanctioned_amount", "released_amount", "utilised_amount", "actual_cost"]
 DATES = ["recommendation_date", "sanction_date", "expected_date", "completion_date"]
